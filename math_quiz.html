@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عالم الأشكال والمجسمات</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #f0f4f8; direction: rtl; min-height: 100vh; }
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+.header { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, #1a6b3a, #2d9e5f); border-radius: 16px; margin-bottom: 24px; color: #fff; }
+.header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.header p { font-size: 15px; opacity: 0.85; }
+
+.tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+.tab { padding: 10px 22px; border: none; border-radius: 50px; font-size: 15px; cursor: pointer; background: #fff; color: #555; font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all .2s; }
+.tab.active { background: #1a6b3a; color: #fff; }
+.tab:hover:not(.active) { background: #e8f5ee; color: #1a6b3a; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+/* Shape cards */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.card { background: #fff; border-radius: 14px; padding: 18px 12px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.07); border: 2px solid transparent; transition: all .2s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+.card.selected { border-color: #1a6b3a; background: #f0faf4; }
+.card svg { display: block; margin: 0 auto 10px; }
+.card-name { font-size: 14px; font-weight: 700; color: #222; margin-bottom: 4px; }
+.card-hint { font-size: 11px; color: #888; }
+
+/* Detail panel */
+.detail-panel { background: #fff; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); display: none; }
+.detail-panel.show { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.detail-inner { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.detail-vis svg { display: block; }
+.detail-info h2 { font-size: 20px; font-weight: 700; color: #1a6b3a; margin-bottom: 10px; }
+.detail-info p { font-size: 14px; color: #555; line-height: 1.8; margin-bottom: 10px; }
+.formula-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.formula-box { background: #f0faf4; border: 1px solid #b2ddc2; border-radius: 10px; padding: 8px 16px; font-size: 14px; color: #1a6b3a; font-weight: 600; direction: ltr; }
+.example-box { background: #fffbea; border: 1px solid #f0d060; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #7a5a00; margin-top: 8px; }
+
+/* Solid cards */
+.solid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.solid-card { background: #fff; border-radius: 14px; padding: 16px 10px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.07); border: 2px solid transparent; transition: all .2s; }
+.solid-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+.solid-card.selected { border-color: #185FA5; background: #e8f1fb; }
+.solid-name { font-size: 13px; font-weight: 700; color: #222; margin-top: 8px; }
+
+.solid-detail-panel { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); display: none; }
+.solid-detail-panel.show { display: block; animation: fadeIn .3s ease; }
+.solid-detail-inner { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.solid-info h2 { font-size: 20px; font-weight: 700; color: #185FA5; margin-bottom: 10px; }
+.solid-info p { font-size: 14px; color: #555; line-height: 1.8; margin-bottom: 10px; }
+.solid-formula-box { background: #e8f1fb; border: 1px solid #a0c0e8; border-radius: 10px; padding: 8px 16px; font-size: 14px; color: #0c447c; font-weight: 600; direction: ltr; display: inline-block; margin-bottom: 8px; }
+.props-grid { display: grid; grid-template-columns: auto auto; gap: 5px 20px; font-size: 13px; margin-top: 12px; }
+.prop-label { color: #888; }
+.prop-val { font-weight: 700; color: #333; }
+
+/* Quiz */
+.quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.score-badge { background: #1a6b3a; color: #fff; border-radius: 50px; padding: 6px 18px; font-size: 14px; font-weight: 700; }
+.quiz-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+.quiz-q { font-size: 17px; font-weight: 700; color: #222; margin-bottom: 16px; }
+.quiz-figure { display: block; margin: 0 auto 16px; }
+.choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice-btn { padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 12px; cursor: pointer; font-size: 15px; text-align: center; background: #fafafa; color: #333; transition: all .2s; font-weight: 500; direction: ltr; }
+.choice-btn:hover:not(.disabled) { border-color: #1a6b3a; background: #f0faf4; }
+.choice-btn.correct { background: #e8f7ee; border-color: #1a6b3a; color: #1a6b3a; }
+.choice-btn.wrong { background: #fdf0f0; border-color: #c0392b; color: #c0392b; }
+.choice-btn.disabled { cursor: default; }
+.feedback { font-size: 14px; margin-top: 14px; min-height: 22px; font-weight: 500; }
+.feedback.ok { color: #1a6b3a; }
+.feedback.bad { color: #c0392b; }
+.next-btn { margin-top: 16px; padding: 12px 28px; background: #1a6b3a; color: #fff; border: none; border-radius: 50px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s; }
+.next-btn:hover { background: #145530; }
+.progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; margin-bottom: 16px; overflow: hidden; }
+.progress-fill { height: 100%; background: #1a6b3a; border-radius: 3px; transition: width .3s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🔷 عالم الأشكال والمجسمات</h1>
+    <p>تعلّم المساحات والأحجام بطريقة تفاعلية ممتعة — انقر على أي شكل لتعرف تفاصيله</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('flat')">📐 الأشكال المستوية</button>
+    <button class="tab" onclick="switchTab('solids')">📦 المجسمات</button>
+    <button class="tab" onclick="switchTab('quiz')">🎯 اختبر نفسك</button>
+  </div>
+
+  <!-- Flat Shapes Tab -->
+  <div id="tab-flat" class="section active">
+    <div class="cards-grid" id="flat-cards"></div>
+    <div class="detail-panel" id="flat-detail">
+      <div class="detail-inner">
+        <div class="detail-vis"><svg id="detail-svg" width="160" height="160" viewBox="0 0 160 160"></svg></div>
+        <div class="detail-info" id="detail-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solids Tab -->
+  <div id="tab-solids" class="section">
+    <div class="solid-grid" id="solid-cards"></div>
+    <div class="solid-detail-panel" id="solid-detail">
+      <div class="solid-detail-inner">
+        <div><svg id="solid-svg" width="160" height="160" viewBox="0 0 160 160"></svg></div>
+        <div class="solid-info" id="solid-info"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Tab -->
+  <div id="tab-quiz" class="section">
+    <div class="quiz-header">
+      <span style="font-size:15px;font-weight:700;color:#333">سؤال <span id="q-num">1</span> / 8</span>
+      <span class="score-badge">النقاط: <span id="score-val">0</span></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="quiz-card">
+      <div class="quiz-q" id="quiz-q">...</div>
+      <svg id="quiz-svg" class="quiz-figure" width="150" height="130" viewBox="0 0 160 160"></svg>
+      <div class="choices-grid" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">السؤال التالي ←</button>
+  </div>
+</div>
+
+<script>
+// Colors
+const colors = {
+  green:  { fill:'#d4f0e0', stroke:'#1a6b3a', text:'#1a6b3a', dark:'#145530' },
+  blue:   { fill:'#d0e8f8', stroke:'#185FA5', text:'#185FA5', dark:'#0c447c' },
+  amber:  { fill:'#faeeda', stroke:'#BA7517', text:'#854F0B', dark:'#633806' },
+  coral:  { fill:'#fce0d5', stroke:'#D85A30', text:'#993C1D', dark:'#712B13' },
+  purple: { fill:'#e8e6fc', stroke:'#7F77DD', text:'#534AB7', dark:'#3C3489' },
+  teal:   { fill:'#d4f0ea', stroke:'#1D9E75', text:'#0F6E56', dark:'#085041' },
+};
+
+function el(tag, attrs={}) {
+  const e = tag === 'svg' || ['rect','circle','ellipse','polygon','line','path','g','defs','marker'].includes(tag)
+    ? document.createElementNS('http://www.w3.org/2000/svg', tag)
+    : document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k,v));
+  return e;
+}
+function txt(x, y, content, opts={}) {
+  const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',x); t.setAttribute('y',y);
+  t.setAttribute('text-anchor', opts.anchor||'middle');
+  t.setAttribute('font-size', opts.size||'13');
+  t.setAttribute('fill', opts.fill||'#555');
+  t.setAttribute('dominant-baseline','central');
+  t.setAttribute('font-family','Segoe UI, Tahoma, Arial, sans-serif');
+  if(opts.bold) t.setAttribute('font-weight','700');
+  t.textContent = content;
+  return t;
+}
+
+const shapes = [
+  {
+    id:'square', name:'المربع', color:'green', hint:'4 أضلاع متساوية',
+    formula:'المساحة = ض²', formula2:'المحيط = 4 × ض',
+    desc:'شكل رباعي كل أضلاعه متساوية وكل زواياه قائمة (90°).',
+    example:'ضلع = 5 سم → المساحة = 25 سم²، المحيط = 20 سم',
+    draw(size=100) {
+      const c = colors[this.color], g = el('g'), off=(140-size)/2;
+      g.appendChild(el('rect',{x:off,y:off,width:size,height:size,rx:6,fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(txt(70,68,'ض',{fill:c.text,size:'22',bold:true}));
+      g.appendChild(txt(70,140,'ضلع = ض',{fill:'#888',size:'12'}));
+      // right angle symbol
+      const ra = el('rect',{x:off+size-15,y:off+size-15,width:12,height:12,fill:'none',stroke:c.stroke,'stroke-width':'1.5'});
+      g.appendChild(ra);
+      return g;
+    }
+  },
+  {
+    id:'rect', name:'المستطيل', color:'blue', hint:'طول ≠ عرض',
+    formula:'المساحة = ط × ع', formula2:'المحيط = 2(ط+ع)',
+    desc:'شكل رباعي زواياه الأربع قائمة، وضلعان طويلان وضلعان قصيران.',
+    example:'ط=8، ع=4 → المساحة=32 سم²، المحيط=24 سم',
+    draw(size=100) {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('rect',{x:15,y:40,width:130,height:72,rx:6,fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(txt(80,76,'ط × ع',{fill:c.text,size:'16',bold:true}));
+      g.appendChild(txt(80,24,'الطول (ط)',{fill:'#888',size:'12'}));
+      g.appendChild(txt(8,76,'ع',{fill:'#888',size:'12',anchor:'start'}));
+      return g;
+    }
+  },
+  {
+    id:'triangle', name:'المثلث', color:'amber', hint:'3 أضلاع وزوايا',
+    formula:'المساحة = ½ × ق × ع', formula2:'مجموع الزوايا = 180°',
+    desc:'شكل هندسي بثلاثة أضلاع وثلاث زوايا. يمكن أن يكون متساوي الأضلاع أو قائم الزاوية أو مختلف الأضلاع.',
+    example:'قاعدة=6، ارتفاع=4 → المساحة=12 سم²',
+    draw(size=100) {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'80,10 15,130 145,130',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'10',x2:'80',y2:'130',stroke:c.stroke,'stroke-width':'1.5','stroke-dasharray':'5 4'}));
+      g.appendChild(txt(92,72,'ع',{fill:c.text,size:'13',anchor:'start',bold:true}));
+      g.appendChild(txt(80,148,'ق (القاعدة)',{fill:'#888',size:'12'}));
+      return g;
+    }
+  },
+  {
+    id:'circle', name:'الدائرة', color:'coral', hint:'π × ن²',
+    formula:'المساحة = π × ن²', formula2:'المحيط = 2 × π × ن',
+    desc:'شكل كل نقاطه تبعد مسافة متساوية (النصف قطر) عن نقطة المركز.',
+    example:'ن=7 سم → المساحة ≈ 154 سم²، المحيط ≈ 44 سم',
+    draw(size=100) {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('circle',{cx:'80',cy:'75',r:'62',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('circle',{cx:'80',cy:'75',r:'4',fill:c.stroke}));
+      g.appendChild(el('line',{x1:'80',y1:'75',x2:'142',y2:'75',stroke:c.stroke,'stroke-width':'1.8'}));
+      g.appendChild(txt(112,62,'ن',{fill:c.text,size:'16',bold:true}));
+      return g;
+    }
+  },
+  {
+    id:'trapezoid', name:'شبه المنحرف', color:'purple', hint:'ضلعان متوازيان',
+    formula:'المساحة = ½(ق₁+ق₂)×ع', formula2:'له ضلعان متوازيان فقط',
+    desc:'رباعي الأضلاع له ضلعان متوازيان يُسميان القاعدتين، وطولاهما مختلفان.',
+    example:'ق₁=8، ق₂=4، ع=5 → المساحة=30 سم²',
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'35,30 120,30 145,125 10,125',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(txt(77,22,'ق₁',{fill:c.text,size:'14',bold:true}));
+      g.appendChild(txt(77,144,'ق₂ (أطول)',{fill:c.text,size:'13',bold:true}));
+      return g;
+    }
+  },
+  {
+    id:'rhombus', name:'المعين', color:'teal', hint:'أضلاع متساوية وقطران',
+    formula:'المساحة = ½ × ق₁ × ق₂', formula2:'كل أضلاعه متساوية',
+    desc:'رباعي الأضلاع كل أضلاعه متساوية، وقطراه عموديان على بعضهما.',
+    example:'ق₁=10، ق₂=8 → المساحة=40 سم²',
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'80,10 148,75 80,140 12,75',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'10',x2:'80',y2:'140',stroke:c.stroke,'stroke-width':'1.2','stroke-dasharray':'5 4'}));
+      g.appendChild(el('line',{x1:'12',y1:'75',x2:'148',y2:'75',stroke:c.stroke,'stroke-width':'1.2','stroke-dasharray':'5 4'}));
+      g.appendChild(txt(80,75,'✕',{fill:c.stroke,size:'18'}));
+      return g;
+    }
+  },
+];
+
+const solids = [
+  {
+    id:'cube', name:'المكعب', color:'green',
+    vol:'الحجم = ض³', area:'مساحة السطح = 6ض²',
+    desc:'مجسم له 6 وجوه مربعة متساوية. أبعاده الثلاثة متساوية.',
+    example:'ض=3 سم → الحجم=27 سم³، مساحة السطح=54 سم²',
+    faces:6, edges:12, vertices:8,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'25,55 75,25 145,25 95,55',fill:c.fill,stroke:c.stroke,'stroke-width':'2','fill-opacity':'0.9'}));
+      g.appendChild(el('rect',{x:'25',y:'55',width:'70',height:'80',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('polygon',{points:'95,55 145,25 145,105 95,135',fill:c.fill,stroke:c.stroke,'stroke-width':'2','fill-opacity':'0.7'}));
+      g.appendChild(el('line',{x1:'25',y1:'55',x2:'95',y2:'55',stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'95',y1:'55',x2:'95',y2:'135',stroke:c.stroke,'stroke-width':'2'}));
+      return g;
+    }
+  },
+  {
+    id:'cuboid', name:'متوازي المستطيلات', color:'blue',
+    vol:'الحجم = ط × ع × ا', area:'مساحة السطح = 2(طع+طا+عا)',
+    desc:'مجسم له 6 وجوه مستطيلة. أبعاده الثلاثة مختلفة (طول، عرض، ارتفاع).',
+    example:'4×3×2 سم → الحجم=24 سم³',
+    faces:6, edges:12, vertices:8,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'20,55 60,25 155,25 115,55',fill:c.fill,stroke:c.stroke,'stroke-width':'2','fill-opacity':'0.9'}));
+      g.appendChild(el('rect',{x:'20',y:'55',width:'95',height:'70',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('polygon',{points:'115,55 155,25 155,95 115,125',fill:c.fill,stroke:c.stroke,'stroke-width':'2','fill-opacity':'0.7'}));
+      return g;
+    }
+  },
+  {
+    id:'sphere', name:'الكرة', color:'coral',
+    vol:'الحجم = 4/3 × π × ن³', area:'مساحة السطح = 4 × π × ن²',
+    desc:'مجسم كروي كل نقاطه تبعد مسافة متساوية (النصف قطر) عن المركز.',
+    example:'ن=3 سم → الحجم≈113 سم³',
+    faces:1, edges:0, vertices:0,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('circle',{cx:'80',cy:'78',r:'65',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:'80',cy:'78',rx:'65',ry:'18',fill:'none',stroke:c.stroke,'stroke-width':'1.5','stroke-dasharray':'6 4'}));
+      g.appendChild(el('line',{x1:'80',y1:'78',x2:'145',y2:'78',stroke:c.stroke,'stroke-width':'1.8'}));
+      g.appendChild(el('circle',{cx:'80',cy:'78',r:'4',fill:c.stroke}));
+      g.appendChild(txt(113,65,'ن',{fill:c.text,size:'16',bold:true}));
+      return g;
+    }
+  },
+  {
+    id:'cylinder', name:'الأسطوانة', color:'purple',
+    vol:'الحجم = π × ن² × ا', area:'مساحة السطح = 2π × ن(ن+ا)',
+    desc:'مجسم قاعدتاه دائرتان متوازيتان متساويتان، ووجهه الجانبي مستطيل ملفوف.',
+    example:'ن=4، ا=6 → الحجم≈301 سم³',
+    faces:3, edges:2, vertices:0,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('rect',{x:'25',y:'40',width:'110',height:'90',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:'80',cy:'130',rx:'55',ry:'15',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:'80',cy:'40',rx:'55',ry:'15',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      return g;
+    }
+  },
+  {
+    id:'cone', name:'المخروط', color:'amber',
+    vol:'الحجم = 1/3 × π × ن² × ا', area:'مساحة السطح = π × ن(ن+م)',
+    desc:'مجسم قاعدته دائرة وجانبه يتقارب إلى قمة (نقطة).',
+    example:'ن=3، ا=4 → الحجم≈37.7 سم³',
+    faces:2, edges:1, vertices:1,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'80,12 20,130 140,130',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:'80',cy:'130',rx:'60',ry:'16',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'80',y2:'130',stroke:c.stroke,'stroke-width':'1.2','stroke-dasharray':'5 4'}));
+      g.appendChild(el('circle',{cx:'80',cy:'12',r:'4',fill:c.stroke}));
+      return g;
+    }
+  },
+  {
+    id:'pyramid', name:'الهرم', color:'teal',
+    vol:'الحجم = 1/3 × ق × ا', area:'مساحة السطح = ق + ½محيط×م',
+    desc:'مجسم قاعدته مضلع (مثلث أو مربع ...) وأوجهه مثلثات تلتقي في قمة واحدة.',
+    example:'قاعدة 5×5، ا=6 → الحجم=50 سم³',
+    faces:5, edges:8, vertices:5,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'30,120 85,90 148,120 93,150',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'30',y2:'120',stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'148',y2:'120',stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'93',y2:'150',stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'85',y2:'90',stroke:c.stroke,'stroke-width':'1.5','stroke-dasharray':'5 4'}));
+      g.appendChild(el('circle',{cx:'80',cy:'12',r:'5',fill:c.stroke}));
+      return g;
+    }
+  },
+];
+
+// Quiz questions
+const questions = [
+  { shapeIdx:0, isSolid:false, q:'ما مساحة مربع طول ضلعه 6 سم؟', choices:['24 سم²','36 سم²','12 سم²','30 سم²'], ans:'36 سم²', explain:'المساحة = 6 × 6 = 36 سم²' },
+  { shapeIdx:1, isSolid:false, q:'ما محيط مستطيل طوله 10 سم وعرضه 4 سم؟', choices:['40 سم','28 سم','14 سم','20 سم'], ans:'28 سم', explain:'المحيط = 2(10+4) = 28 سم' },
+  { shapeIdx:2, isSolid:false, q:'ما مساحة مثلث قاعدته 8 سم وارتفاعه 5 سم؟', choices:['40 سم²','20 سم²','13 سم²','80 سم²'], ans:'20 سم²', explain:'المساحة = ½ × 8 × 5 = 20 سم²' },
+  { shapeIdx:3, isSolid:false, q:'ما مساحة دائرة نصف قطرها 5 سم؟ (π≈3.14)', choices:['78.5 سم²','31.4 سم²','15.7 سم²','25 سم²'], ans:'78.5 سم²', explain:'المساحة = 3.14 × 25 = 78.5 سم²' },
+  { shapeIdx:0, isSolid:true, q:'كم وجهاً للمكعب؟', choices:['4','8','6','12'], ans:'6', explain:'المكعب له 6 وجوه مربعة متساوية' },
+  { shapeIdx:2, isSolid:true, q:'ما حجم كرة نصف قطرها 3 سم؟ (π≈3.14)', choices:['≈113 سم³','≈56 سم³','≈28 سم³','≈75 سم³'], ans:'≈113 سم³', explain:'الحجم = 4/3 × 3.14 × 27 ≈ 113 سم³' },
+  { shapeIdx:4, isSolid:false, q:'أي الأشكال له ضلعان متوازيان فقط؟', choices:['المربع','المثلث','شبه المنحرف','المعين'], ans:'شبه المنحرف', explain:'شبه المنحرف هو الرباعي الذي له ضلعان متوازيان فقط' },
+  { shapeIdx:3, isSolid:true, q:'ما حجم أسطوانة نصف قطرها 2 سم وارتفاعها 5 سم؟ (π≈3.14)', choices:['≈62.8 سم³','≈31.4 سم³','≈94.2 سم³','≈20 سم³'], ans:'≈62.8 سم³', explain:'الحجم = 3.14 × 4 × 5 = 62.8 سم³' },
+];
+
+// --- Render flat cards ---
+function renderFlatCards() {
+  const cont = document.getElementById('flat-cards');
+  shapes.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'card'; card.id = 'fc-'+s.id;
+    const svgEl = el('svg'); svgEl.setAttribute('width','110'); svgEl.setAttribute('height','110'); svgEl.setAttribute('viewBox','0 0 160 160');
+    svgEl.appendChild(s.draw());
+    card.appendChild(svgEl);
+    const nm = document.createElement('div'); nm.className='card-name'; nm.textContent=s.name; card.appendChild(nm);
+    const ht = document.createElement('div'); ht.className='card-hint'; ht.textContent=s.hint; card.appendChild(ht);
+    card.onclick = () => showFlatDetail(s);
+    cont.appendChild(card);
+  });
+}
+
+let selFlat = null;
+function showFlatDetail(s) {
+  if(selFlat) document.getElementById('fc-'+selFlat.id)?.classList.remove('selected');
+  selFlat = s; document.getElementById('fc-'+s.id)?.classList.add('selected');
+  const dsvg = document.getElementById('detail-svg');
+  dsvg.innerHTML = ''; dsvg.appendChild(s.draw());
+  const c = colors[s.color];
+  document.getElementById('detail-text').innerHTML = `
+    <h2 style="color:${c.stroke}">${s.name}</h2>
+    <p>${s.desc}</p>
+    <div class="formula-row">
+      <div class="formula-box" style="background:${c.fill};border-color:${c.stroke};color:${c.text}">${s.formula}</div>
+      <div class="formula-box" style="background:${c.fill};border-color:${c.stroke};color:${c.text}">${s.formula2}</div>
+    </div>
+    <div class="example-box">📌 مثال: ${s.example}</div>`;
+  document.getElementById('flat-detail').classList.add('show');
+}
+
+// --- Render solid cards ---
+function renderSolidCards() {
+  const cont = document.getElementById('solid-cards');
+  solids.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'solid-card'; card.id = 'sc-'+s.id;
+    const svgEl = el('svg'); svgEl.setAttribute('width','100'); svgEl.setAttribute('height','100'); svgEl.setAttribute('viewBox','0 0 160 160');
+    svgEl.appendChild(s.draw());
+    card.appendChild(svgEl);
+    const nm = document.createElement('div'); nm.className='solid-name'; nm.textContent=s.name; card.appendChild(nm);
+    card.onclick = () => showSolidDetail(s);
+    cont.appendChild(card);
+  });
+}
+
+let selSolid = null;
+function showSolidDetail(s) {
+  if(selSolid) document.getElementById('sc-'+selSolid.id)?.classList.remove('selected');
+  selSolid = s; document.getElementById('sc-'+s.id)?.classList.add('selected');
+  const dsvg = document.getElementById('solid-svg');
+  dsvg.innerHTML = ''; dsvg.appendChild(s.draw());
+  const c = colors[s.color];
+  document.getElementById('solid-info').innerHTML = `
+    <h2 style="color:${c.stroke}">${s.name}</h2>
+    <p>${s.desc}</p>
+    <div class="solid-formula-box" style="background:${c.fill};border-color:${c.stroke};color:${c.text};display:block;margin-bottom:8px">${s.vol}</div>
+    <div class="solid-formula-box" style="background:${c.fill};border-color:${c.stroke};color:${c.text};display:block;margin-bottom:12px">${s.area}</div>
+    <div class="props-grid">
+      <span class="prop-label">الوجوه:</span><span class="prop-val">${s.faces}</span>
+      <span class="prop-label">الحافات:</span><span class="prop-val">${s.edges}</span>
+      <span class="prop-label">الرؤوس:</span><span class="prop-val">${s.vertices}</span>
+    </div>
+    <div class="example-box" style="margin-top:12px">📌 ${s.example}</div>`;
+  document.getElementById('solid-detail').classList.add('show');
+}
+
+// --- Quiz ---
+let qIdx=0, score=0, answered=false;
+let qOrder=[...questions].sort(()=>Math.random()-0.5);
+
+function getShape(q) { return q.isSolid ? solids[q.shapeIdx] : shapes[q.shapeIdx]; }
+
+function renderQuestion() {
+  answered = false;
+  const q = qOrder[qIdx % qOrder.length];
+  const s = getShape(q);
+  document.getElementById('q-num').textContent = (qIdx%8)+1;
+  document.getElementById('progress-fill').style.width = ((qIdx%8)/8*100)+'%';
+  document.getElementById('quiz-q').textContent = q.q;
+  const qsvg = document.getElementById('quiz-svg');
+  qsvg.innerHTML = ''; qsvg.appendChild(s.draw());
+  const choicesCont = document.getElementById('choices');
+  choicesCont.innerHTML = '';
+  q.choices.forEach(ch => {
+    const btn = document.createElement('div');
+    btn.className='choice-btn'; btn.textContent=ch;
+    btn.onclick = () => checkAnswer(ch, q, btn);
+    choicesCont.appendChild(btn);
+  });
+  document.getElementById('feedback').textContent='';
+  document.getElementById('feedback').className='feedback';
+}
+
+function checkAnswer(chosen, q, btnEl) {
+  if(answered) return;
+  answered=true;
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.classList.add('disabled');
+    if(b.textContent===q.ans) b.classList.add('correct');
+  });
+  const fb = document.getElementById('feedback');
+  if(chosen===q.ans) {
+    btnEl.classList.add('correct'); score++;
+    fb.textContent='✅ ممتاز! '+q.explain; fb.className='feedback ok';
+  } else {
+    btnEl.classList.add('wrong');
+    fb.textContent='❌ خطأ. '+q.explain; fb.className='feedback bad';
+  }
+  document.getElementById('score-val').textContent=score;
+}
+
+function nextQuestion() {
+  qIdx++;
+  if(qIdx%8===0) { qOrder=[...questions].sort(()=>Math.random()-0.5); }
+  renderQuestion();
+}
+
+// --- Tabs ---
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['flat','solids','quiz'][i]===t));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+renderFlatCards();
+renderSolidCards();
+renderQuestion();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عالم الأشكال والمجسمات</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #f0f4f8; direction: rtl; min-height: 100vh; }
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+.header { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, #1a6b3a, #2d9e5f); border-radius: 16px; margin-bottom: 24px; color: #fff; }
+.header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.header p { font-size: 15px; opacity: 0.85; }
+
+.tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+.tab { padding: 10px 22px; border: none; border-radius: 50px; font-size: 15px; cursor: pointer; background: #fff; color: #555; font-weight: 500; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all .2s; }
+.tab.active { background: #1a6b3a; color: #fff; }
+.tab:hover:not(.active) { background: #e8f5ee; color: #1a6b3a; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+/* Shape cards */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.card { background: #fff; border-radius: 14px; padding: 18px 12px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.07); border: 2px solid transparent; transition: all .2s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+.card.selected { border-color: #1a6b3a; background: #f0faf4; }
+.card svg { display: block; margin: 0 auto 10px; }
+.card-name { font-size: 14px; font-weight: 700; color: #222; margin-bottom: 4px; }
+.card-hint { font-size: 11px; color: #888; }
+
+/* Detail panel */
+.detail-panel { background: #fff; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); display: none; }
+.detail-panel.show { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.detail-inner { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.detail-vis svg { display: block; }
+.detail-info h2 { font-size: 20px; font-weight: 700; color: #1a6b3a; margin-bottom: 10px; }
+.detail-info p { font-size: 14px; color: #555; line-height: 1.8; margin-bottom: 10px; }
+.formula-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.formula-box { background: #f0faf4; border: 1px solid #b2ddc2; border-radius: 10px; padding: 8px 16px; font-size: 14px; color: #1a6b3a; font-weight: 600; direction: ltr; }
+.example-box { background: #fffbea; border: 1px solid #f0d060; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #7a5a00; margin-top: 8px; }
+
+/* Solid cards */
+.solid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.solid-card { background: #fff; border-radius: 14px; padding: 16px 10px; text-align: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.07); border: 2px solid transparent; transition: all .2s; }
+.solid-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+.solid-card.selected { border-color: #185FA5; background: #e8f1fb; }
+.solid-name { font-size: 13px; font-weight: 700; color: #222; margin-top: 8px; }
+
+.solid-detail-panel { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); display: none; }
+.solid-detail-panel.show { display: block; animation: fadeIn .3s ease; }
+.solid-detail-inner { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.solid-info h2 { font-size: 20px; font-weight: 700; color: #185FA5; margin-bottom: 10px; }
+.solid-info p { font-size: 14px; color: #555; line-height: 1.8; margin-bottom: 10px; }
+.solid-formula-box { background: #e8f1fb; border: 1px solid #a0c0e8; border-radius: 10px; padding: 8px 16px; font-size: 14px; color: #0c447c; font-weight: 600; direction: ltr; display: inline-block; margin-bottom: 8px; }
+.props-grid { display: grid; grid-template-columns: auto auto; gap: 5px 20px; font-size: 13px; margin-top: 12px; }
+.prop-label { color: #888; }
+.prop-val { font-weight: 700; color: #333; }
+
+/* Quiz */
+.quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.score-badge { background: #1a6b3a; color: #fff; border-radius: 50px; padding: 6px 18px; font-size: 14px; font-weight: 700; }
+.quiz-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+.quiz-q { font-size: 17px; font-weight: 700; color: #222; margin-bottom: 16px; }
+.quiz-figure { display: block; margin: 0 auto 16px; }
+.choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice-btn { padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 12px; cursor: pointer; font-size: 15px; text-align: center; background: #fafafa; color: #333; transition: all .2s; font-weight: 500; direction: ltr; }
+.choice-btn:hover:not(.disabled) { border-color: #1a6b3a; background: #f0faf4; }
+.choice-btn.correct { background: #e8f7ee; border-color: #1a6b3a; color: #1a6b3a; }
+.choice-btn.wrong { background: #fdf0f0; border-color: #c0392b; color: #c0392b; }
+.choice-btn.disabled { cursor: default; }
+.feedback { font-size: 14px; margin-top: 14px; min-height: 22px; font-weight: 500; }
+.feedback.ok { color: #1a6b3a; }
+.feedback.bad { color: #c0392b; }
+.next-btn { margin-top: 16px; padding: 12px 28px; background: #1a6b3a; color: #fff; border: none; border-radius: 50px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s; }
+.next-btn:hover { background: #145530; }
+.progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; margin-bottom: 16px; overflow: hidden; }
+.progress-fill { height: 100%; background: #1a6b3a; border-radius: 3px; transition: width .3s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🔷 عالم الأشكال والمجسمات</h1>
+    <p>تعلّم المساحات والأحجام بطريقة تفاعلية ممتعة — انقر على أي شكل لتعرف تفاصيله</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('flat')">📐 الأشكال المستوية</button>
+    <button class="tab" onclick="switchTab('solids')">📦 المجسمات</button>
+    <button class="tab" onclick="switchTab('quiz')">🎯 اختبر نفسك</button>
+  </div>
+
+  <!-- Flat Shapes Tab -->
+  <div id="tab-flat" class="section active">
+    <div class="cards-grid" id="flat-cards"></div>
+    <div class="detail-panel" id="flat-detail">
+      <div class="detail-inner">
+        <div class="detail-vis"><svg id="detail-svg" width="160" height="160" viewBox="0 0 160 160"></svg></div>
+        <div class="detail-info" id="detail-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solids Tab -->
+  <div id="tab-solids" class="section">
+    <div class="solid-grid" id="solid-cards"></div>
+    <div class="solid-detail-panel" id="solid-detail">
+      <div class="solid-detail-inner">
+        <div><svg id="solid-svg" width="160" height="160" viewBox="0 0 160 160"></svg></div>
+        <div class="solid-info" id="solid-info"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Tab -->
+  <div id="tab-quiz" class="section">
+    <div class="quiz-header">
+      <span style="font-size:15px;font-weight:700;color:#333">سؤال <span id="q-num">1</span> / 8</span>
+      <span class="score-badge">النقاط: <span id="score-val">0</span></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="quiz-card">
+      <div class="quiz-q" id="quiz-q">...</div>
+      <svg id="quiz-svg" class="quiz-figure" width="150" height="130" viewBox="0 0 160 160"></svg>
+      <div class="choices-grid" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">السؤال التالي ←</button>
+  </div>
+</div>
+
+<script>
+// Colors
+const colors = {
+  green:  { fill:'#d4f0e0', stroke:'#1a6b3a', text:'#1a6b3a', dark:'#145530' },
+  blue:   { fill:'#d0e8f8', stroke:'#185FA5', text:'#185FA5', dark:'#0c447c' },
+  amber:  { fill:'#faeeda', stroke:'#BA7517', text:'#854F0B', dark:'#633806' },
+  coral:  { fill:'#fce0d5', stroke:'#D85A30', text:'#993C1D', dark:'#712B13' },
+  purple: { fill:'#e8e6fc', stroke:'#7F77DD', text:'#534AB7', dark:'#3C3489' },
+  teal:   { fill:'#d4f0ea', stroke:'#1D9E75', text:'#0F6E56', dark:'#085041' },
+};
+
+function el(tag, attrs={}) {
+  const e = tag === 'svg' || ['rect','circle','ellipse','polygon','line','path','g','defs','marker'].includes(tag)
+    ? document.createElementNS('http://www.w3.org/2000/svg', tag)
+    : document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k,v));
+  return e;
+}
+function txt(x, y, content, opts={}) {
+  const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',x); t.setAttribute('y',y);
+  t.setAttribute('text-anchor', opts.anchor||'middle');
+  t.setAttribute('font-size', opts.size||'13');
+  t.setAttribute('fill', opts.fill||'#555');
+  t.setAttribute('dominant-baseline','central');
+  t.setAttribute('font-family','Segoe UI, Tahoma, Arial, sans-serif');
+  if(opts.bold) t.setAttribute('font-weight','700');
+  t.textContent = content;
+  return t;
+}
+
+const shapes = [
+  {
+    id:'square', name:'المربع', color:'green', hint:'4 أضلاع متساوية',
+    formula:'المساحة = ض²', formula2:'المحيط = 4 × ض',
+    desc:'شكل رباعي كل أضلاعه متساوية وكل زواياه قائمة (90°).',
+    example:'ضلع = 5 سم → المساحة = 25 سم²، المحيط = 20 سم',
+    draw(size=100) {
+      const c = colors[this.color], g = el('g'), off=(140-size)/2;
+      g.appendChild(el('rect',{x:off,y:off,width:size,height:size,rx:6,fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(txt(70,68,'ض',{fill:c.text,size:'22',bold:true}));
+      g.appendChild(txt(70,140,'ضلع = ض',{fill:'#888',size:'12'}));
+      // right angle symbol
+      const ra = el('rect',{x:off+size-15,y:off+size-15,width:12,height:12,fill:'none',stroke:c.stroke,'stroke-width':'1.5'});
+      g.appendChild(ra);
+      return g;
+    }
+  },
+  {
+    id:'rect', name:'المستطيل', color:'blue', hint:'طول ≠ عرض',
+    formula:'المساحة = ط × ع', formula2:'المحيط = 2(ط+ع)',
+    desc:'شكل رباعي زواياه الأربع قائمة، وضلعان طويلان وضلعان قصيران.',
+    example:'ط=8، ع=4 → المساحة=32 سم²، المحيط=24 سم',
+    draw(size=100) {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('rect',{x:15,y:40,width:130,height:72,rx:6,fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(txt(80,76,'ط × ع',{fill:c.text,size:'16',bold:true}));
+      g.appendChild(txt(80,24,'الطول (ط)',{fill:'#888',size:'12'}));
+      g.appendChild(txt(8,76,'ع',{fill:'#888',size:'12',anchor:'start'}));
+      return g;
+    }
+  },
+  {
+    id:'triangle', name:'المثلث', color:'amber', hint:'3 أضلاع وزوايا',
+    formula:'المساحة = ½ × ق × ع', formula2:'مجموع الزوايا = 180°',
+    desc:'شكل هندسي بثلاثة أضلاع وثلاث زوايا. يمكن أن يكون متساوي الأضلاع أو قائم الزاوية أو مختلف الأضلاع.',
+    example:'قاعدة=6، ارتفاع=4 → المساحة=12 سم²',
+    draw(size=100) {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'80,10 15,130 145,130',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'10',x2:'80',y2:'130',stroke:c.stroke,'stroke-width':'1.5','stroke-dasharray':'5 4'}));
+      g.appendChild(txt(92,72,'ع',{fill:c.text,size:'13',anchor:'start',bold:true}));
+      g.appendChild(txt(80,148,'ق (القاعدة)',{fill:'#888',size:'12'}));
+      return g;
+    }
+  },
+  {
+    id:'circle', name:'الدائرة', color:'coral', hint:'π × ن²',
+    formula:'المساحة = π × ن²', formula2:'المحيط = 2 × π × ن',
+    desc:'شكل كل نقاطه تبعد مسافة متساوية (النصف قطر) عن نقطة المركز.',
+    example:'ن=7 سم → المساحة ≈ 154 سم²، المحيط ≈ 44 سم',
+    draw(size=100) {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('circle',{cx:'80',cy:'75',r:'62',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('circle',{cx:'80',cy:'75',r:'4',fill:c.stroke}));
+      g.appendChild(el('line',{x1:'80',y1:'75',x2:'142',y2:'75',stroke:c.stroke,'stroke-width':'1.8'}));
+      g.appendChild(txt(112,62,'ن',{fill:c.text,size:'16',bold:true}));
+      return g;
+    }
+  },
+  {
+    id:'trapezoid', name:'شبه المنحرف', color:'purple', hint:'ضلعان متوازيان',
+    formula:'المساحة = ½(ق₁+ق₂)×ع', formula2:'له ضلعان متوازيان فقط',
+    desc:'رباعي الأضلاع له ضلعان متوازيان يُسميان القاعدتين، وطولاهما مختلفان.',
+    example:'ق₁=8، ق₂=4، ع=5 → المساحة=30 سم²',
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'35,30 120,30 145,125 10,125',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(txt(77,22,'ق₁',{fill:c.text,size:'14',bold:true}));
+      g.appendChild(txt(77,144,'ق₂ (أطول)',{fill:c.text,size:'13',bold:true}));
+      return g;
+    }
+  },
+  {
+    id:'rhombus', name:'المعين', color:'teal', hint:'أضلاع متساوية وقطران',
+    formula:'المساحة = ½ × ق₁ × ق₂', formula2:'كل أضلاعه متساوية',
+    desc:'رباعي الأضلاع كل أضلاعه متساوية، وقطراه عموديان على بعضهما.',
+    example:'ق₁=10، ق₂=8 → المساحة=40 سم²',
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'80,10 148,75 80,140 12,75',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'10',x2:'80',y2:'140',stroke:c.stroke,'stroke-width':'1.2','stroke-dasharray':'5 4'}));
+      g.appendChild(el('line',{x1:'12',y1:'75',x2:'148',y2:'75',stroke:c.stroke,'stroke-width':'1.2','stroke-dasharray':'5 4'}));
+      g.appendChild(txt(80,75,'✕',{fill:c.stroke,size:'18'}));
+      return g;
+    }
+  },
+];
+
+const solids = [
+  {
+    id:'cube', name:'المكعب', color:'green',
+    vol:'الحجم = ض³', area:'مساحة السطح = 6ض²',
+    desc:'مجسم له 6 وجوه مربعة متساوية. أبعاده الثلاثة متساوية.',
+    example:'ض=3 سم → الحجم=27 سم³، مساحة السطح=54 سم²',
+    faces:6, edges:12, vertices:8,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'25,55 75,25 145,25 95,55',fill:c.fill,stroke:c.stroke,'stroke-width':'2','fill-opacity':'0.9'}));
+      g.appendChild(el('rect',{x:'25',y:'55',width:'70',height:'80',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('polygon',{points:'95,55 145,25 145,105 95,135',fill:c.fill,stroke:c.stroke,'stroke-width':'2','fill-opacity':'0.7'}));
+      g.appendChild(el('line',{x1:'25',y1:'55',x2:'95',y2:'55',stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'95',y1:'55',x2:'95',y2:'135',stroke:c.stroke,'stroke-width':'2'}));
+      return g;
+    }
+  },
+  {
+    id:'cuboid', name:'متوازي المستطيلات', color:'blue',
+    vol:'الحجم = ط × ع × ا', area:'مساحة السطح = 2(طع+طا+عا)',
+    desc:'مجسم له 6 وجوه مستطيلة. أبعاده الثلاثة مختلفة (طول، عرض، ارتفاع).',
+    example:'4×3×2 سم → الحجم=24 سم³',
+    faces:6, edges:12, vertices:8,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'20,55 60,25 155,25 115,55',fill:c.fill,stroke:c.stroke,'stroke-width':'2','fill-opacity':'0.9'}));
+      g.appendChild(el('rect',{x:'20',y:'55',width:'95',height:'70',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('polygon',{points:'115,55 155,25 155,95 115,125',fill:c.fill,stroke:c.stroke,'stroke-width':'2','fill-opacity':'0.7'}));
+      return g;
+    }
+  },
+  {
+    id:'sphere', name:'الكرة', color:'coral',
+    vol:'الحجم = 4/3 × π × ن³', area:'مساحة السطح = 4 × π × ن²',
+    desc:'مجسم كروي كل نقاطه تبعد مسافة متساوية (النصف قطر) عن المركز.',
+    example:'ن=3 سم → الحجم≈113 سم³',
+    faces:1, edges:0, vertices:0,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('circle',{cx:'80',cy:'78',r:'65',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:'80',cy:'78',rx:'65',ry:'18',fill:'none',stroke:c.stroke,'stroke-width':'1.5','stroke-dasharray':'6 4'}));
+      g.appendChild(el('line',{x1:'80',y1:'78',x2:'145',y2:'78',stroke:c.stroke,'stroke-width':'1.8'}));
+      g.appendChild(el('circle',{cx:'80',cy:'78',r:'4',fill:c.stroke}));
+      g.appendChild(txt(113,65,'ن',{fill:c.text,size:'16',bold:true}));
+      return g;
+    }
+  },
+  {
+    id:'cylinder', name:'الأسطوانة', color:'purple',
+    vol:'الحجم = π × ن² × ا', area:'مساحة السطح = 2π × ن(ن+ا)',
+    desc:'مجسم قاعدتاه دائرتان متوازيتان متساويتان، ووجهه الجانبي مستطيل ملفوف.',
+    example:'ن=4، ا=6 → الحجم≈301 سم³',
+    faces:3, edges:2, vertices:0,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('rect',{x:'25',y:'40',width:'110',height:'90',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:'80',cy:'130',rx:'55',ry:'15',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:'80',cy:'40',rx:'55',ry:'15',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      return g;
+    }
+  },
+  {
+    id:'cone', name:'المخروط', color:'amber',
+    vol:'الحجم = 1/3 × π × ن² × ا', area:'مساحة السطح = π × ن(ن+م)',
+    desc:'مجسم قاعدته دائرة وجانبه يتقارب إلى قمة (نقطة).',
+    example:'ن=3، ا=4 → الحجم≈37.7 سم³',
+    faces:2, edges:1, vertices:1,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'80,12 20,130 140,130',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('ellipse',{cx:'80',cy:'130',rx:'60',ry:'16',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'80',y2:'130',stroke:c.stroke,'stroke-width':'1.2','stroke-dasharray':'5 4'}));
+      g.appendChild(el('circle',{cx:'80',cy:'12',r:'4',fill:c.stroke}));
+      return g;
+    }
+  },
+  {
+    id:'pyramid', name:'الهرم', color:'teal',
+    vol:'الحجم = 1/3 × ق × ا', area:'مساحة السطح = ق + ½محيط×م',
+    desc:'مجسم قاعدته مضلع (مثلث أو مربع ...) وأوجهه مثلثات تلتقي في قمة واحدة.',
+    example:'قاعدة 5×5، ا=6 → الحجم=50 سم³',
+    faces:5, edges:8, vertices:5,
+    draw() {
+      const c = colors[this.color], g = el('g');
+      g.appendChild(el('polygon',{points:'30,120 85,90 148,120 93,150',fill:c.fill,stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'30',y2:'120',stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'148',y2:'120',stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'93',y2:'150',stroke:c.stroke,'stroke-width':'2'}));
+      g.appendChild(el('line',{x1:'80',y1:'12',x2:'85',y2:'90',stroke:c.stroke,'stroke-width':'1.5','stroke-dasharray':'5 4'}));
+      g.appendChild(el('circle',{cx:'80',cy:'12',r:'5',fill:c.stroke}));
+      return g;
+    }
+  },
+];
+
+// Quiz questions
+const questions = [
+  { shapeIdx:0, isSolid:false, q:'ما مساحة مربع طول ضلعه 6 سم؟', choices:['24 سم²','36 سم²','12 سم²','30 سم²'], ans:'36 سم²', explain:'المساحة = 6 × 6 = 36 سم²' },
+  { shapeIdx:1, isSolid:false, q:'ما محيط مستطيل طوله 10 سم وعرضه 4 سم؟', choices:['40 سم','28 سم','14 سم','20 سم'], ans:'28 سم', explain:'المحيط = 2(10+4) = 28 سم' },
+  { shapeIdx:2, isSolid:false, q:'ما مساحة مثلث قاعدته 8 سم وارتفاعه 5 سم؟', choices:['40 سم²','20 سم²','13 سم²','80 سم²'], ans:'20 سم²', explain:'المساحة = ½ × 8 × 5 = 20 سم²' },
+  { shapeIdx:3, isSolid:false, q:'ما مساحة دائرة نصف قطرها 5 سم؟ (π≈3.14)', choices:['78.5 سم²','31.4 سم²','15.7 سم²','25 سم²'], ans:'78.5 سم²', explain:'المساحة = 3.14 × 25 = 78.5 سم²' },
+  { shapeIdx:0, isSolid:true, q:'كم وجهاً للمكعب؟', choices:['4','8','6','12'], ans:'6', explain:'المكعب له 6 وجوه مربعة متساوية' },
+  { shapeIdx:2, isSolid:true, q:'ما حجم كرة نصف قطرها 3 سم؟ (π≈3.14)', choices:['≈113 سم³','≈56 سم³','≈28 سم³','≈75 سم³'], ans:'≈113 سم³', explain:'الحجم = 4/3 × 3.14 × 27 ≈ 113 سم³' },
+  { shapeIdx:4, isSolid:false, q:'أي الأشكال له ضلعان متوازيان فقط؟', choices:['المربع','المثلث','شبه المنحرف','المعين'], ans:'شبه المنحرف', explain:'شبه المنحرف هو الرباعي الذي له ضلعان متوازيان فقط' },
+  { shapeIdx:3, isSolid:true, q:'ما حجم أسطوانة نصف قطرها 2 سم وارتفاعها 5 سم؟ (π≈3.14)', choices:['≈62.8 سم³','≈31.4 سم³','≈94.2 سم³','≈20 سم³'], ans:'≈62.8 سم³', explain:'الحجم = 3.14 × 4 × 5 = 62.8 سم³' },
+];
+
+// --- Render flat cards ---
+function renderFlatCards() {
+  const cont = document.getElementById('flat-cards');
+  shapes.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'card'; card.id = 'fc-'+s.id;
+    const svgEl = el('svg'); svgEl.setAttribute('width','110'); svgEl.setAttribute('height','110'); svgEl.setAttribute('viewBox','0 0 160 160');
+    svgEl.appendChild(s.draw());
+    card.appendChild(svgEl);
+    const nm = document.createElement('div'); nm.className='card-name'; nm.textContent=s.name; card.appendChild(nm);
+    const ht = document.createElement('div'); ht.className='card-hint'; ht.textContent=s.hint; card.appendChild(ht);
+    card.onclick = () => showFlatDetail(s);
+    cont.appendChild(card);
+  });
+}
+
+let selFlat = null;
+function showFlatDetail(s) {
+  if(selFlat) document.getElementById('fc-'+selFlat.id)?.classList.remove('selected');
+  selFlat = s; document.getElementById('fc-'+s.id)?.classList.add('selected');
+  const dsvg = document.getElementById('detail-svg');
+  dsvg.innerHTML = ''; dsvg.appendChild(s.draw());
+  const c = colors[s.color];
+  document.getElementById('detail-text').innerHTML = `
+    <h2 style="color:${c.stroke}">${s.name}</h2>
+    <p>${s.desc}</p>
+    <div class="formula-row">
+      <div class="formula-box" style="background:${c.fill};border-color:${c.stroke};color:${c.text}">${s.formula}</div>
+      <div class="formula-box" style="background:${c.fill};border-color:${c.stroke};color:${c.text}">${s.formula2}</div>
+    </div>
+    <div class="example-box">📌 مثال: ${s.example}</div>`;
+  document.getElementById('flat-detail').classList.add('show');
+}
+
+// --- Render solid cards ---
+function renderSolidCards() {
+  const cont = document.getElementById('solid-cards');
+  solids.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'solid-card'; card.id = 'sc-'+s.id;
+    const svgEl = el('svg'); svgEl.setAttribute('width','100'); svgEl.setAttribute('height','100'); svgEl.setAttribute('viewBox','0 0 160 160');
+    svgEl.appendChild(s.draw());
+    card.appendChild(svgEl);
+    const nm = document.createElement('div'); nm.className='solid-name'; nm.textContent=s.name; card.appendChild(nm);
+    card.onclick = () => showSolidDetail(s);
+    cont.appendChild(card);
+  });
+}
+
+let selSolid = null;
+function showSolidDetail(s) {
+  if(selSolid) document.getElementById('sc-'+selSolid.id)?.classList.remove('selected');
+  selSolid = s; document.getElementById('sc-'+s.id)?.classList.add('selected');
+  const dsvg = document.getElementById('solid-svg');
+  dsvg.innerHTML = ''; dsvg.appendChild(s.draw());
+  const c = colors[s.color];
+  document.getElementById('solid-info').innerHTML = `
+    <h2 style="color:${c.stroke}">${s.name}</h2>
+    <p>${s.desc}</p>
+    <div class="solid-formula-box" style="background:${c.fill};border-color:${c.stroke};color:${c.text};display:block;margin-bottom:8px">${s.vol}</div>
+    <div class="solid-formula-box" style="background:${c.fill};border-color:${c.stroke};color:${c.text};display:block;margin-bottom:12px">${s.area}</div>
+    <div class="props-grid">
+      <span class="prop-label">الوجوه:</span><span class="prop-val">${s.faces}</span>
+      <span class="prop-label">الحافات:</span><span class="prop-val">${s.edges}</span>
+      <span class="prop-label">الرؤوس:</span><span class="prop-val">${s.vertices}</span>
+    </div>
+    <div class="example-box" style="margin-top:12px">📌 ${s.example}</div>`;
+  document.getElementById('solid-detail').classList.add('show');
+}
+
+// --- Quiz ---
+let qIdx=0, score=0, answered=false;
+let qOrder=[...questions].sort(()=>Math.random()-0.5);
+
+function getShape(q) { return q.isSolid ? solids[q.shapeIdx] : shapes[q.shapeIdx]; }
+
+function renderQuestion() {
+  answered = false;
+  const q = qOrder[qIdx % qOrder.length];
+  const s = getShape(q);
+  document.getElementById('q-num').textContent = (qIdx%8)+1;
+  document.getElementById('progress-fill').style.width = ((qIdx%8)/8*100)+'%';
+  document.getElementById('quiz-q').textContent = q.q;
+  const qsvg = document.getElementById('quiz-svg');
+  qsvg.innerHTML = ''; qsvg.appendChild(s.draw());
+  const choicesCont = document.getElementById('choices');
+  choicesCont.innerHTML = '';
+  q.choices.forEach(ch => {
+    const btn = document.createElement('div');
+    btn.className='choice-btn'; btn.textContent=ch;
+    btn.onclick = () => checkAnswer(ch, q, btn);
+    choicesCont.appendChild(btn);
+  });
+  document.getElementById('feedback').textContent='';
+  document.getElementById('feedback').className='feedback';
+}
+
+function checkAnswer(chosen, q, btnEl) {
+  if(answered) return;
+  answered=true;
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.classList.add('disabled');
+    if(b.textContent===q.ans) b.classList.add('correct');
+  });
+  const fb = document.getElementById('feedback');
+  if(chosen===q.ans) {
+    btnEl.classList.add('correct'); score++;
+    fb.textContent='✅ ممتاز! '+q.explain; fb.className='feedback ok';
+  } else {
+    btnEl.classList.add('wrong');
+    fb.textContent='❌ خطأ. '+q.explain; fb.className='feedback bad';
+  }
+  document.getElementById('score-val').textContent=score;
+}
+
+function nextQuestion() {
+  qIdx++;
+  if(qIdx%8===0) { qOrder=[...questions].sort(()=>Math.random()-0.5); }
+  renderQuestion();
+}
+
+// --- Tabs ---
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['flat','solids','quiz'][i]===t));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+renderFlatCards();
+renderSolidCards();
+renderQuestion();
+</script>
+</body>
+</html>
